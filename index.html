@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🏫 School Competition Quiz</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+
+body{
+font-family:Segoe UI;
+background:linear-gradient(135deg,#020024,#090979,#00d4ff);
+color:white;
+display:flex;
+justify-content:center;
+padding:30px;
+}
+
+.container{
+width:98%;
+max-width:1200px;
+background:rgba(0,0,0,0.7);
+padding:35px;
+border-radius:25px;
+}
+
+input{
+padding:10px;
+border-radius:10px;
+border:none;
+margin:8px 0;
+}
+
+.question{
+margin:25px 0;
+padding:18px;
+border-radius:18px;
+background:rgba(255,255,255,0.08);
+}
+
+.correct{ background:#1f8f4a !important; }
+.wrong{ background:#8f1f1f !important; }
+
+button{
+width:100%;
+padding:20px;
+font-size:22px;
+border:none;
+border-radius:18px;
+background:linear-gradient(45deg,#00c6ff,#0072ff);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:25px;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid rgba(255,255,255,.2);
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1 style="text-align:center">🚀 School Competition Quiz</h1>
+
+<div style="text-align:center">
+<input id="studentName" placeholder="Enter Name">
+<input id="studentSection" placeholder="Enter Section">
+</div>
+
+<div id="quiz"></div>
+
+<button onclick="submitQuiz()">Submit Answers</button>
+
+<h2 id="result" style="text-align:center"></h2>
+
+<h2 style="text-align:center">🏆 Leaderboard</h2>
+<div id="leaderboards"></div>
+
+</div>
+
+<script>
+
+/* 40 Question Bank */
+
+let questions = [
+
+["What law supports startups?",["RA 8293","RA 11337","RA 9165","RA 7877"],1],
+["MVP means?",["Minimum Viable Product","Most Valuable Product","Major Vision Product","Market Value Plan"],0],
+["How many SDGs?",["10","17","20","15"],1],
+["SDG 1?",["Poverty","Education","Tech","Climate"],0],
+["Startup means?",["Scalable problem solving","Small store","Government","School"],0],
+
+["Empathy means?",["Understand users","Ignore customers","Sell fast","Advertise"],0],
+["Innovation means?",["New ideas","Old ideas","Copying","Stopping"],0],
+["Entrepreneurship?",["Business creation","Employment only","School work","Government"],0],
+["Unicorn startup?",["$1B valuation","Animal logo","10 staff","School business"],0],
+["TBI?",["Technology Business Incubator","Tech Basic Institution","Trade Business Industry","Tech Integration"],0],
+
+["Customer pain point?",["Customer problem","Customer happiness","Customer money","Ads"],0],
+["Target audience?",["Users you serve","Competitors","Investors","Teachers"],0],
+["Trademark protects?",["Brand identity","Inventions","Secrets","Employees"],0],
+["Patent protects?",["Inventions","Songs","Logos","Names"],0],
+["Copyright protects?",["Art works","Machines","Buildings","Money"],0],
+
+["Why validate ideas?",["Reduce risk","Increase cost","Ignore feedback","Slow business"],0],
+["Coalition building?",["Partnership","Competition","Solo business","Ads"],0],
+["BHAP means?",["Big Hairy Audacious Problem","Business Help Plan","Basic Analysis Plan","Business Action Plan"],0],
+["X factor?",["Unique advantage","Score","Grade","Cost"],0],
+["MVP helps?",["Test ideas","Waste money","Slow dev","Avoid customers"],0],
+
+["SDG 4?",["Education","Poverty","Climate","Peace"],0],
+["SDG 13?",["Climate action","Economy","Justice","Industry"],0],
+["SDG 5?",["Gender equality","Energy","Water","Business"],0],
+["Sustainable development?",["Future safe growth","Fast profit","Tech only","Business only"],0],
+["Innovation vs invention?",["Improve ideas","Create nothing","Copy","Buy"],0],
+
+["Good business ideas?",["Problem based","Random","Expensive","Complex"],0],
+["Passion in business?",["Motivation","Profit only","Marketing only","Competition"],0],
+["Teamwork in startups?",["Important","Not needed","Dangerous","Optional"],0],
+["Technology helps SDGs?",["Solutions","Problems","Limits access","Stops progress"],0],
+["IPOPHL is?",["IP agency","Bank","Startup","School"],0],
+
+["Utility model?",["Product improvement","Marketing","Business plan","Ads"],0],
+["Industrial design?",["Appearance protection","Location","Employees","Customers"],0],
+["Trade secret?",["Confidential info","Public data","School records","Ads"],0],
+["Why register IP?",["Protection","Sharing","Removing rights","Copy"],0],
+["Global startup?",["Shopee","Grab","Both","None"],2],
+
+["TBI role?",["Support startups","Stop business","Sell products","Marketing"],0],
+["Scalability?",["Grow market","Reduce quality","Close business","Hire staff"],0],
+["Startups fail because?",["Market fit","Too marketing","Too investors","Too customers"],0],
+["Scenes in story?",["Life experience","Movies only","Games","School"],0],
+["Superpower in technopreneurship?",["Talent","Strength","Money","Tech only"],0]
+
+];
+
+/* Shuffle */
+questions = questions.sort(()=>Math.random()-0.5);
+
+/* Render */
+
+const quizDiv = document.getElementById("quiz");
+
+questions.forEach((q,index)=>{
+
+let html = `<div class="question" id="q${index}">
+<p>${index+1}. ${q[0]}</p>`;
+
+q[1].forEach((opt,i)=>{
+html += `
+<div>
+<input type="radio" name="q${index}" value="${i}">
+${opt}
+</div>`;
+});
+
+html += "</div>";
+quizDiv.innerHTML += html;
+
+});
+
+/* Leaderboard */
+
+function loadLeaderboard(){
+
+let data = JSON.parse(localStorage.getItem("schoolLeaderboard")) || {};
+
+let html = "";
+
+Object.keys(data).forEach(section=>{
+
+html += `<h3>Section ${section}</h3>
+<table>
+<tr><th>Name</th><th>Score</th><th>Rank</th></tr>`;
+
+data[section]
+.sort((a,b)=>b.score-a.score)
+.slice(0,10)
+.forEach(p=>{
+html += `<tr>
+<td>${p.name}</td>
+<td>${p.score}</td>
+<td>${p.rank}</td>
+</tr>`;
+});
+
+html += "</table>";
+
+});
+
+document.getElementById("leaderboards").innerHTML = html;
+
+}
+
+/* Rank System */
+
+function getRank(percent){
+
+if(percent === 100) return "👑 God Tier";
+if(percent >= 85) return "🔥 Legend";
+if(percent >= 70) return "⭐ Pro";
+if(percent >= 50) return "👍 Skilled";
+return "📚 Novice";
+
+}
+
+/* Submit */
+
+function submitQuiz(){
+
+let score = 0;
+
+questions.forEach((q,index)=>{
+
+let selected = document.querySelector(`input[name="q${index}"]:checked`);
+let box = document.getElementById("q"+index);
+
+if(selected){
+
+if(parseInt(selected.value) === q[2]){
+score++;
+box.classList.add("correct");
+}else{
+box.classList.add("wrong");
+}
+
+}
+
+});
+
+let name = document.getElementById("studentName").value || "Student";
+let section = document.getElementById("studentSection").value || "Unknown";
+
+let percent = Math.round((score/questions.length)*100);
+let rank = getRank(percent);
+
+let storage = JSON.parse(localStorage.getItem("schoolLeaderboard")) || {};
+
+if(!storage[section]) storage[section] = [];
+
+storage[section].push({
+name:name,
+score:score,
+rank:rank
+});
+
+localStorage.setItem("schoolLeaderboard",JSON.stringify(storage));
+
+if(percent === 100){
+confetti({particleCount:300,spread:180});
+}
+
+document.getElementById("result").innerHTML =
+`${name}<br>
+🏆 Score: ${score}/${questions.length}<br>
+📊 ${percent}%<br>
+${rank}`;
+
+loadLeaderboard();
+
+}
+
+loadLeaderboard();
+
+</script>
+
+</body>
+</html>
